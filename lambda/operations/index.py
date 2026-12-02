@@ -57,6 +57,7 @@ def handler(event: dict[str, Any], context: object) -> responses.ApiResponse:
     if body["type"] == 1:
         return responses.pong()
 
+
     # ====================================ROUTE SLASH COMMANDS===================================
     if body["type"] == 2:
         command = body["data"]["name"]  # which top-level command was used
@@ -66,7 +67,10 @@ def handler(event: dict[str, Any], context: object) -> responses.ApiResponse:
         if command == "update":
             return update.handle(None, options, body)
 
-        # every other command is registered WITH subcommands, so discord guarantees one is here
+        # every other command is registered WITH subcommands, so discord guarantees one is here -- but just in case
+        if not options:
+            return responses.plain_message("No subcommand provided :(")
+
         subcommand: str = options[0]["name"]
 
         if command == "server":
@@ -88,13 +92,19 @@ def handler(event: dict[str, Any], context: object) -> responses.ApiResponse:
         if command == "server":
             return server.autocomplete(options)
 
+        # return nothing if options is none
+        return responses.autocomplete([])
+
     # ====================================ROUTE COMPONENTS + MODALS===================================
     # type 3 = clicked a button / picked from a dropdown | type 5 = submitted a modal.
     # both carry a custom_id instead of a command name, so they route the same way
     if body["type"] in (3, 5):
         # split ONCE -- everything after the first colon belongs to the handler, which is
         # what lets a custom_id carry state like "server:form:vanilla:us-east-1"
-        command, subcommand = body["data"]["custom_id"].split(":", 1)
+        parts = body["data"].get("custom_id", "").split(":", 1)
+        if len(parts) != 2 or not parts[0] or not parts[1]:
+            return responses.plain_message("Invalid custom_id provided :(")
+        command, subcommand = parts
 
         if command == "region":
             return region.handle(subcommand, [], body)
