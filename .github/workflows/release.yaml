@@ -155,7 +155,7 @@ jobs:
       # are invisible to installs, so nobody can download a half-uploaded release
       - name: Create Draft Release
         id: release  # capture the output of this step to get the release ID
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           draft: true # flipped to published in the next step, once every zip is up
           name: CraftForm ${{ inputs.version || github.ref_name }} # set the release name
